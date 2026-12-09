@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>AI Image Bridge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f8fafc;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:auto;padding:22px 16px 40px}.card{background:#151d31;border:1px solid #29344d;border-radius:18px;padding:16px;margin:14px 0}
+h1{font-size:25px;margin:4px 0}p,.muted{color:#aab6cc;font-size:14px;line-height:1.7}
+textarea{width:100%;min-height:170px;background:#0d1425;color:#fff;border:1px solid #34415e;border-radius:12px;padding:12px;font:inherit;resize:vertical}
+button{border:0;border-radius:12px;padding:14px 16px;font:inherit;font-weight:700;width:100%;margin-top:10px;background:#16a36a;color:white}
+button.secondary{background:#34415e}button:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row button{flex:1}.status{padding:10px;border-radius:10px;background:#0d1425;color:#cbd5e1;font-size:13px}
+a{color:#93c5fd}.step{display:flex;gap:10px;align-items:center;margin:10px 0}.num{background:#263653;border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
+input{width:100%;color:white}
+</style>
+</head>
+<body>
+<main>
+  <h1>AI Image Bridge</h1>
+  <p>وسيط بسيط بين Claude وChatGPT على Android. يستقبل الأمر، يجهزه للمشاركة، ويساعدك على إعادة الصورة للمراجعة.</p>
+  <section class="card">
+    <b>Prompt من Claude</b>
+    <p>الصق الأمر هنا، أو استخدم مشاركة النص من Claude إلى هذا التطبيق بعد استضافته وتثبيته.</p>
+    <textarea id="prompt" placeholder="ضع Prompt هنا..."></textarea>
+    <div class="row">
+      <button id="share">مشاركة إلى ChatGPT</button>
+      <button class="secondary" id="copy">نسخ الأمر</button>
+    </div>
+    <div class="status" id="status" style="margin-top:12px">جاهز. لا يتم إرسال أي بيانات إلى خادم.</div>
+  </section>
+  <section class="card">
+    <b>بعد إنشاء الصورة</b>
+    <p>في ChatGPT استخدم مشاركة الصورة إلى Claude أو احفظها ثم أرفقها في محادثة Claude ليقوم بمراجعتها. هذا الإصدار لا يقرأ محادثات التطبيقات أو يستخرج الصور تلقائيًا.</p>
+    <button class="secondary" id="openClaude">فتح Claude</button>
+    <button class="secondary" id="openChatGPT">فتح ChatGPT</button>
+  </section>
+  <section class="card">
+    <b>طريقة الاستخدام</b>
+    <div class="step"><span class="num">1</span><span>انسخ Prompt من Claude إلى هنا.</span></div>
+    <div class="step"><span class="num">2</span><span>اضغط «مشاركة إلى ChatGPT» واختر ChatGPT من قائمة Android إن ظهر.</span></div>
+    <div class="step"><span class="num">3</span><span>اضغط إنشاء داخل ChatGPT؛ المشاركة لا تضغط زر التوليد نيابةً عنك.</span></div>
+    <div class="step"><span class="num">4</span><span>شارك الصورة الناتجة مع Claude لمراجعتها.</span></div>
+  </section>
+  <p class="muted">النسخة الأولية: لا تستخدم API، ولا تطلب كلمات مرور أو مفاتيح. دعم استقبال المشاركة يتطلب تثبيت التطبيق من رابط HTTPS بعد نشره.</p>
+</main>
+<script>
+const promptEl=document.getElementById('prompt'), statusEl=document.getElementById('status');
+const params=new URLSearchParams(location.search);
+if(params.get('text')) promptEl.value=params.get('text');
+if(params.get('title') && !promptEl.value) promptEl.value=params.get('title');
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(promptEl.value);statusEl.textContent='تم نسخ الأمر.'}catch(e){promptEl.select();statusEl.textContent='حدد النص وانسخه يدويًا.'}};
+document.getElementById('share').onclick=async()=>{
+ const text=promptEl.value.trim(); if(!text){statusEl.textContent='أدخل Prompt أولًا.';return}
+ if(navigator.share){try{await navigator.share({title:'Image prompt',text});statusEl.textContent='تم فتح قائمة المشاركة. اختر ChatGPT إذا ظهر.'}catch(e){statusEl.textContent='لم تكتمل المشاركة؛ يمكنك نسخ الأمر.'}}
+ else {try{await navigator.clipboard.writeText(text);statusEl.textContent='تم نسخ الأمر. افتح ChatGPT والصقه.'}catch(e){statusEl.textContent='انسخ النص يدويًا ثم افتح ChatGPT.'}}
+};
+document.getElementById('openClaude').onclick=()=>location.href='https://claude.ai/';
+document.getElementById('openChatGPT').onclick=()=>location.href='https://chatgpt.com/';
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

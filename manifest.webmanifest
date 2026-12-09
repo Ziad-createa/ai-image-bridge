@@ -1,0 +1,16 @@
+{
+  "name": "AI Image Bridge",
+  "short_name": "Image Bridge",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "lang": "ar",
+  "dir": "rtl",
+  "share_target": {
+    "action": "./share.html",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  }
+}
